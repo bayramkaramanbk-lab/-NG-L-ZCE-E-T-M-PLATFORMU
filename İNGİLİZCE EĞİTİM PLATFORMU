@@ -1,0 +1,970 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İngilizce Öğrenme Platformu - Unit 2: Classroom Life Oyunları</title>
+    <!-- Google SEO ve Arama Motoru Etiketleri -->
+    <meta name="description" content="İngilizce Öğrenme Platformu ile 2. Ünite Classroom Life konularını Wordwall tarzı eğlenceli oyunlar, eşleştirme, kelime kurma ve sınıf yarışmalarıyla öğrenin!">
+    <meta name="keywords" content="İngilizce Öğrenme Platformu, İngilizce oyunları, Classroom Life, 2. ünite İngilizce, Wordwall İngilizce, İngilizce kelime oyunu, Simple Present Tense">
+    <meta name="author" content="İngilizce Öğrenme Platformu">
+    <meta name="robots" content="index, follow">
+    <!-- Sosyal Medya Paylaşım Kartı (Open Graph) -->
+    <meta property="og:title" content="İngilizce Öğrenme Platformu - Classroom Life">
+    <meta property="og:description" content="Arkadaşlarınla yarışarak İngilizce 2. Ünite Classroom Life kelimelerini ve kurallarını eğlenerek öğren!">
+    <meta property="og:type" content="website">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js for interactive game sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Google Fonts: Fredoka & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            user-select: none;
+        }
+        h1, h2, h3, .game-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Wordwall style 3D push buttons */
+        .ww-btn {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+        }
+        .ww-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+        }
+        /* Card flip & bounce animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.25s ease-out forwards;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.3s ease-in-out;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <!-- TOP NAVIGATION BAR (Wordwall Inspired) -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-500 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Logo -->
+            <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('hub')">
+                <div class="bg-white text-indigo-600 p-2 rounded-xl shadow-md transform -rotate-3">
+                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-wide leading-tight">İngilizce Öğrenme Platformu</h1>
+                    <span class="text-xs bg-amber-400 text-slate-900 font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Unit 2: Classroom Life</span>
+                </div>
+            </div>
+
+            <!-- Player & Social Controls -->
+            <div class="flex items-center gap-2 sm:gap-4">
+                <!-- Sound Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-2.5 bg-white/15 hover:bg-white/25 rounded-xl transition flex items-center gap-1.5 text-sm font-medium" title="Sesi Aç/Kapat">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden sm:inline">Ses Açık</span>
+                </button>
+
+                <!-- Active Player Badge -->
+                <button onclick="openProfileModal()" class="flex items-center gap-2 bg-white text-indigo-700 px-3.5 py-2 rounded-xl font-bold shadow hover:bg-indigo-50 transition">
+                    <span id="headerAvatar" class="text-lg">🦊</span>
+                    <span id="headerPlayerName" class="text-sm sm:text-base max-w-[110px] truncate">Öğrenci</span>
+                    <span class="text-xs bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-lg" id="headerTotalScore">0 Puan</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT GRID (Game Stage + Social Sidebar) -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT / CENTER: INTERACTIVE WORDWALL STAGE (8 Columns on Desktop) -->
+        <section class="lg:col-span-8 flex flex-col gap-5">
+
+            <!-- Template Switcher Bar (Just like Wordwall's "Switch Template" panel!) -->
+            <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-400 px-2">
+                    <span>🎮 Şablon Değiştir:</span>
+                </div>
+                <div class="flex flex-wrap gap-2 flex-1 justify-end">
+                    <button onclick="startGame('quiz')" id="tab-quiz" class="template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-indigo-600 text-white shadow">
+                        <span>🎪</span> Bilgi Yarışması
+                    </button>
+                    <button onclick="startGame('match')" id="tab-match" class="template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        <span>🧩</span> Eşleştirme
+                    </button>
+                    <button onclick="startGame('anagram')" id="tab-anagram" class="template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        <span>🔤</span> Kelime Kurma
+                    </button>
+                    <button onclick="startGame('whack')" id="tab-whack" class="template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-slate-100 text-slate-700 hover:bg-slate-200">
+                        <span>🔨</span> Doğruyu Yakala
+                    </button>
+                </div>
+            </div>
+
+            <!-- MAIN GAME CANVAS / BOARD -->
+            <div id="gameBoard" class="bg-white rounded-3xl shadow-md border border-slate-200 min-h-[460px] flex flex-col justify-between overflow-hidden relative">
+                <!-- Dynamic Game Content Injected Here -->
+            </div>
+
+            <!-- UNIT 2 MINI STUDY DICTIONARY (Quick Reference) -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>📚</span> 2. Ünite: Classroom Life Kelime & Kalıp Kartları
+                    </h3>
+                    <span class="text-xs text-slate-500 font-medium">Üzerine tıkla ve telaffuzunu dinle!</span>
+                </div>
+                <div id="vocabCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT SIDEBAR: SOCIAL HUB, LEADERBOARD & CLASSROOM CHAT (4 Columns on Desktop) -->
+        <aside class="lg:col-span-4 flex flex-col gap-5">
+
+            <!-- MULTIPLAYER / CLASSROOM CHALLENGE CARD -->
+            <div class="bg-gradient-to-br from-amber-400 via-orange-400 to-rose-500 rounded-3xl p-5 text-white shadow-md">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="bg-white/25 backdrop-blur-sm text-xs font-bold px-3 py-1 rounded-full uppercase">Sosyal Yarışma Modu</span>
+                    <span class="text-2xl">🏆</span>
+                </div>
+                <h2 class="text-xl font-bold mb-1">Arkadaşlarınla Yarış!</h2>
+                <p class="text-white/90 text-sm mb-4">Aynı cihazdan arkadaşını ekle veya skorunu paylaşarak sınıf liderlik tablosunda 1. ol!</p>
+                <div class="flex gap-2">
+                    <button onclick="openProfileModal()" class="flex-1 bg-white text-orange-600 font-bold py-2.5 px-3 rounded-xl text-sm shadow hover:bg-orange-50 transition ww-btn">
+                        ➕ Oyuncu Değiştir / Ekle
+                    </button>
+                    <button onclick="shareChallenge()" class="bg-slate-900/25 hover:bg-slate-900/35 text-white font-bold py-2.5 px-3.5 rounded-xl text-sm transition" title="Meydan Okuma Kopyala">
+                        📤 Paylaş
+                    </button>
+                </div>
+            </div>
+
+            <!-- LEADERBOARD (Wordwall Style Scoreboard) -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                        <span>🥇</span> Sınıf Liderlik Tablosu
+                    </h3>
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">Canlı Sıralama</span>
+                </div>
+                <div id="leaderboardList" class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- SOCIAL ACTIVITY FEED & CLASSROOM WALL -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 flex-1 flex flex-col">
+                <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2 mb-3">
+                    <span>💬</span> Sınıf Duvarı & Mesajlar
+                </h3>
+                <div id="socialFeed" class="space-y-2.5 flex-1 max-h-[220px] overflow-y-auto mb-3 pr-1 text-sm">
+                    <!-- Populated via JS -->
+                </div>
+                <form onsubmit="postSocialMessage(event)" class="flex gap-2">
+                    <input id="socialInput" type="text" maxlength="80" placeholder="Sınıfa bir mesaj yaz..." class="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2 rounded-xl text-sm transition ww-btn">
+                        Gönder
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+    </main>
+
+    <!-- TOAST NOTIFICATION (Replaces alert) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toastContent" class="bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-medium text-sm flex items-center gap-2.5">
+            <span>✨</span>
+            <span id="toastText">Mesaj</span>
+        </div>
+    </div>
+
+    <!-- PLAYER PROFILE / MULTIPLAYER SWITCH MODAL -->
+    <div id="profileModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-slate-800">Oyuncu Profili Seç / Oluştur</h3>
+                <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold p-1">✕</button>
+            </div>
+            <p class="text-sm text-slate-500 mb-4">Sınıftaki arkadaşlarınla sırayla oynamak için kendi adını ve avatarını seç!</p>
+            
+            <!-- Avatar Selection -->
+            <div class="mb-4">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-2">Avatarını Seç</label>
+                <div class="grid grid-cols-6 gap-2" id="avatarSelector">
+                    <!-- Avatars populated by JS -->
+                </div>
+            </div>
+
+            <!-- Name Input -->
+            <div class="mb-5">
+                <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Adın veya Takma Adın</label>
+                <input id="playerNameInput" type="text" maxlength="18" placeholder="Örn: Zeynep, Ali, Kerem..." class="w-full bg-slate-100 border border-slate-300 rounded-xl px-4 py-2.5 font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+
+            <div class="flex gap-2.5">
+                <button onclick="closeProfileModal()" class="flex-1 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">İptal</button>
+                <button onclick="savePlayerProfile()" class="flex-1 py-2.5 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 transition ww-btn">Oyuna Başla</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
+    <script>
+        /* ==========================================================================
+           1. UNIT 2: CLASSROOM LIFE CURRICULUM DATA
+           ========================================================================== */
+        const UNIT2_VOCAB = [
+            { en: "Classroom rules", tr: "Sınıf kuralları", icon: "📜", sentence: "We obey the classroom rules." },
+            { en: "Raise your hand", tr: "Elini kaldır", icon: "🙋", sentence: "Raise your hand to speak." },
+            { en: "Keep the desk tidy", tr: "Sırayı düzenli tut", icon: "🧹", sentence: "Keep your desk tidy and clean." },
+            { en: "Listen to the teacher", tr: "Öğretmeni dinle", icon: "👩‍🏫", sentence: "Listen carefully to the teacher." },
+            { en: "Art lesson", tr: "Resim dersi", icon: "🎨", sentence: "She draws pictures in the art lesson." },
+            { en: "Pencil case", tr: "Kalemlik", icon: "✏️", sentence: "My crayons are in my pencil case." },
+            { en: "Timetable", tr: "Ders programı", icon: "📅", sentence: "Check the timetable for Monday." },
+            { en: "Deskmate", tr: "Sıra arkadaşı", icon: "🧑‍🤝‍🧑", sentence: "My deskmate plays basketball." },
+            { en: "Do homework", tr: "Ödev yapmak", icon: "📖", sentence: "He does his homework at half past five." },
+            { en: "Dictionary", tr: "Sözlük", icon: "📕", sentence: "May I borrow your dictionary?" },
+            { en: "Sharpener", tr: "Kalemtıraş", icon: "🔪", sentence: "Give me the sharpener, please." },
+            { en: "Rubber / Eraser", tr: "Silgi", icon: "🧽", sentence: "Here is your rubber." }
+        ];
+
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Öğretmen konuşurken sınıf kuralı olarak ne yapmalıyız?",
+                sub: "Choose the correct classroom rule:",
+                options: ["Listen to the teacher", "Run in the classroom", "Shout loudly", "Sleep on the desk"],
+                correct: 0,
+                hint: "Öğretmeni dinlemek anlamına gelen ifadeyi seç."
+            },
+            {
+                q: "Söz almak istediğimizde ne yapmalıyız?",
+                sub: "_____ your hand to speak.",
+                options: ["Open", "Raise", "Clean", "Close"],
+                correct: 1,
+                hint: "'Elini kaldır' İngilizce nasıl söylenir?"
+            },
+            {
+                q: "'My sister ______ pictures on Monday.' cümlesi nasıl tamamlanır?",
+                sub: "Simple Present Tense (Geniş Zaman)",
+                options: ["draw", "drawing", "draws", "to draw"],
+                correct: 2,
+                hint: "'My sister' (She) öznesi ile fiile -s takısı gelir."
+            },
+            {
+                q: "'Sıra arkadaşı' kelimesinin İngilizce karşılığı nedir?",
+                sub: "Vocabulary Check:",
+                options: ["Timetable", "Deskmate", "Sharpener", "Blackboard"],
+                correct: 1,
+                hint: "'Desk' (sıra) ve 'mate' (arkadaş) kelimelerinin birleşimi."
+            },
+            {
+                q: "'May I borrow your ruler?' sorusuna olumlu bir cevap hangisidir?",
+                sub: "Classroom Requests:",
+                options: ["Sorry, not right now.", "Here you are.", "Be quiet, please.", "Sit down!"],
+                correct: 1,
+                hint: "'Buyurun / İşte burada' anlamına gelen kalıp."
+            },
+            {
+                q: "'My brother ______ his homework at half past five.'",
+                sub: "Simple Present Tense:",
+                options: ["do", "doing", "does", "done"],
+                correct: 2,
+                hint: "'My brother' (He) olduğu için 'do' fiili '-es' takısı alır."
+            },
+            {
+                q: "Hangi eşya kalemliğimizin (pencil case) içinde bulunmaz?",
+                sub: "Classroom Objects:",
+                options: ["Rubber", "Sharpener", "Crayon", "Blackboard"],
+                correct: 3,
+                hint: "Yazı tahtası kalemliğe sığmaz!"
+            },
+            {
+                q: "'We ______ the school rules.' cümlesinde boşluğa hangisi gelir?",
+                sub: "School Rules:",
+                options: ["obey", "obeys", "pencil", "Monday"],
+                correct: 0,
+                hint: "'We' öznesiyle fiil yalın (takısız) kullanılır."
+            }
+        ];
+
+        const ANAGRAM_WORDS = [
+            { word: "RULER", tr: "Cetvel", icon: "📏" },
+            { word: "DESK", tr: "Sıra / Çalışma masası", icon: "🪑" },
+            { word: "OBEY", tr: "Uymak / İtaat etmek", icon: "📜" },
+            { word: "STUDY", tr: "Ders çalışmak", icon: "📚" },
+            { word: "DRAW", tr: "Resim çizmek", icon: "🎨" },
+            { word: "ERASER", tr: "Silgi", icon: "🧽" }
+        ];
+
+        /* ==========================================================================
+           2. SOCIAL & PLAYER STATE (In-Memory)
+           ========================================================================== */
+        const AVATARS = ["🦊", "🦁", "🐼", "🐨", "🐯", "🐸", "🦄", "🐙", "🦉", "🐧", "🐶", "🐱"];
+        
+        let soundEnabled = true;
+        let currentPlayer = { name: "Efe", avatar: "🦊", score: 120 };
+        let selectedAvatarTemp = "🦊";
+
+        // Simulated & Live Classmates Leaderboard
+        let leaderboard = [
+            { name: "Zeynep", avatar: "🦄", score: 280, badge: "Sınıf Birincisi" },
+            { name: "Kerem", avatar: "🦁", score: 210, badge: "Hızlı Çözücü" },
+            { name: "Efe", avatar: "🦊", score: 120, badge: "Sen" },
+            { name: "Elif", avatar: "🐼", score: 95, badge: "Yeni Katıldı" }
+        ];
+
+        let socialMessages = [
+            { user: "Zeynep 🦄", text: "Bilgi yarışmasında 280 puan yaptım, var mı geçen? 😎", time: "2 dk önce" },
+            { user: "Kerem 🦁", text: "Eşleştirme oyunu çok eğlenceli olmuş!", time: "5 dk önce" },
+            { user: "Sistem 🤖", text: "Unit 2: Classroom Life etkinliğine hoş geldiniz!", time: "Az önce" }
+        ];
+
+        /* ==========================================================================
+           3. SOUND EFFECTS ENGINE (Tone.js)
+           ========================================================================== */
+        function playSound(type) {
+            if (!soundEnabled || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== 'running') Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease("C5", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("E5", "16n"), 90);
+                    setTimeout(() => synth.triggerAttackRelease("G5", "8n"), 180);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease("G3", "16n");
+                    setTimeout(() => synth.triggerAttackRelease("Eb3", "8n"), 120);
+                } else if (type === 'click') {
+                    synth.triggerAttackRelease("A4", "32n");
+                } else if (type === 'win') {
+                    ["C5", "E5", "G5", "C6"].forEach((note, i) => {
+                        setTimeout(() => synth.triggerAttackRelease(note, "8n"), i * 110);
+                    });
+                }
+            } catch (e) {
+                // Audio context fallback
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+            document.querySelector('#soundToggleBtn span:last-child').textContent = soundEnabled ? 'Ses Açık' : 'Sessiz';
+            showToast(soundEnabled ? "Oyun sesleri açıldı" : "Oyun sesleri kapatıldı");
+        }
+
+        function speakEnglish(text) {
+            playSound('click');
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'en-US';
+                utter.rate = 0.92;
+                window.speechSynthesis.speak(utter);
+            }
+            showToast(`🗣️ "${text}"`);
+        }
+
+        /* ==========================================================================
+           4. SOCIAL & LEADERBOARD FUNCTIONS
+           ========================================================================== */
+        function addPoints(points, activityText) {
+            currentPlayer.score += points;
+            const existing = leaderboard.find(p => p.name.toLowerCase() === currentPlayer.name.toLowerCase());
+            if (existing) {
+                existing.score = currentPlayer.score;
+                existing.avatar = currentPlayer.avatar;
+            } else {
+                leaderboard.push({ name: currentPlayer.name, avatar: currentPlayer.avatar, score: currentPlayer.score, badge: "Sen" });
+            }
+            leaderboard.sort((a, b) => b.score - a.score);
+            updateHeaderUI();
+            renderLeaderboard();
+
+            if (activityText) {
+                socialMessages.unshift({
+                    user: `${currentPlayer.name} ${currentPlayer.avatar}`,
+                    text: activityText,
+                    time: "Şimdi"
+                });
+                if (socialMessages.length > 15) socialMessages.pop();
+                renderSocialFeed();
+            }
+        }
+
+        function updateHeaderUI() {
+            document.getElementById('headerAvatar').textContent = currentPlayer.avatar;
+            document.getElementById('headerPlayerName').textContent = currentPlayer.name;
+            document.getElementById('headerTotalScore').textContent = `${currentPlayer.score} Puan`;
+        }
+
+        function renderLeaderboard() {
+            const container = document.getElementById('leaderboardList');
+            container.innerHTML = leaderboard.map((player, index) => {
+                const isMe = player.name.toLowerCase() === currentPlayer.name.toLowerCase();
+                const rankMedal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `#${index + 1}`;
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl border ${isMe ? 'bg-indigo-50 border-indigo-300 shadow-sm' : 'bg-slate-50 border-slate-100'}">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-6 text-center font-bold text-sm">${rankMedal}</span>
+                            <span class="text-xl">${player.avatar}</span>
+                            <div>
+                                <div class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                                    ${player.name}
+                                    ${isMe ? '<span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded">SEN</span>' : ''}
+                                </div>
+                                <div class="text-[11px] text-slate-400">${player.badge || 'Öğrenci'}</div>
+                            </div>
+                        </div>
+                        <div class="font-extrabold text-indigo-600 text-sm bg-white px-2.5 py-1 rounded-xl border border-slate-200">
+                            ${player.score} P
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderSocialFeed() {
+            const feed = document.getElementById('socialFeed');
+            feed.innerHTML = socialMessages.map(msg => `
+                <div class="bg-slate-50 rounded-2xl p-2.5 border border-slate-100">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="font-bold text-indigo-700">${msg.user}</span>
+                        <span class="text-slate-400 text-[11px]">${msg.time}</span>
+                    </div>
+                    <p class="text-slate-700 text-xs leading-relaxed">${msg.text}</p>
+                </div>
+            `).join('');
+        }
+
+        function postSocialMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('socialInput');
+            const text = input.value.trim();
+            if (!text) return;
+            playSound('click');
+            socialMessages.unshift({
+                user: `${currentPlayer.name} ${currentPlayer.avatar}`,
+                text: text,
+                time: "Şimdi"
+            });
+            input.value = "";
+            renderSocialFeed();
+        }
+
+        function shareChallenge() {
+            const shareText = `🏆 İngilizce Öğrenme Platformu (Unit 2: Classroom Life) oyununda ${currentPlayer.score} puan topladım! Beni geçebilir misin?`;
+            const tempInput = document.createElement("textarea");
+            tempInput.value = shareText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("📋 Meydan okuma mesajı panoya kopyalandı!");
+        }
+
+        function openProfileModal() {
+            playSound('click');
+            selectedAvatarTemp = currentPlayer.avatar;
+            document.getElementById('playerNameInput').value = currentPlayer.name;
+            const selector = document.getElementById('avatarSelector');
+            selector.innerHTML = AVATARS.map(av => `
+                <button type="button" onclick="selectAvatar('${av}')" class="avatar-opt text-2xl p-2 rounded-xl border-2 transition ${av === selectedAvatarTemp ? 'border-indigo-600 bg-indigo-50 scale-105' : 'border-slate-200 hover:bg-slate-50'}">
+                    ${av}
+                </button>
+            `).join('');
+            document.getElementById('profileModal').classList.remove('hidden');
+            document.getElementById('profileModal').classList.add('flex');
+        }
+
+        function selectAvatar(av) {
+            selectedAvatarTemp = av;
+            playSound('click');
+            document.querySelectorAll('.avatar-opt').forEach(btn => {
+                if (btn.textContent.trim() === av) {
+                    btn.className = "avatar-opt text-2xl p-2 rounded-xl border-2 transition border-indigo-600 bg-indigo-50 scale-105";
+                } else {
+                    btn.className = "avatar-opt text-2xl p-2 rounded-xl border-2 transition border-slate-200 hover:bg-slate-50";
+                }
+            });
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profileModal').classList.add('hidden');
+            document.getElementById('profileModal').classList.remove('flex');
+        }
+
+        function savePlayerProfile() {
+            const nameVal = document.getElementById('playerNameInput').value.trim();
+            if (!nameVal) {
+                showToast("⚠️ Lütfen bir isim girin!");
+                return;
+            }
+            const existing = leaderboard.find(p => p.name.toLowerCase() === nameVal.toLowerCase());
+            currentPlayer = {
+                name: nameVal,
+                avatar: selectedAvatarTemp,
+                score: existing ? existing.score : 0
+            };
+            addPoints(0, `${currentPlayer.name} sınıfa katıldı! 👋`);
+            closeProfileModal();
+            showToast(`Hoş geldin ${currentPlayer.name} ${currentPlayer.avatar}!`);
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+            }, 2600);
+        }
+
+        /* ==========================================================================
+           5. WORDWALL GAME TEMPLATES ENGINE
+           ========================================================================== */
+        let activeTemplate = 'quiz';
+
+        function setActiveTab(template) {
+            activeTemplate = template;
+            document.querySelectorAll('.template-tab').forEach(btn => {
+                btn.className = "template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-slate-100 text-slate-700 hover:bg-slate-200";
+            });
+            const activeBtn = document.getElementById(`tab-${template}`);
+            if (activeBtn) {
+                activeBtn.className = "template-tab px-3.5 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition bg-indigo-600 text-white shadow";
+            }
+        }
+
+        function startGame(template) {
+            playSound('click');
+            setActiveTab(template);
+            if (template === 'quiz') initQuizGame();
+            else if (template === 'match') initMatchGame();
+            else if (template === 'anagram') initAnagramGame();
+            else if (template === 'whack') initWhackGame();
+        }
+
+        /* --- TEMPLATE 1: WORDWALL QUIZ SHOW --- */
+        let quizIndex = 0;
+        let quizSessionScore = 0;
+        let quizLocked = false;
+
+        function initQuizGame() {
+            quizIndex = 0;
+            quizSessionScore = 0;
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const board = document.getElementById('gameBoard');
+            if (quizIndex >= QUIZ_QUESTIONS.length) {
+                playSound('win');
+                addPoints(quizSessionScore, `🎪 Bilgi Yarışmasını ${quizSessionScore} puanla tamamladı!`);
+                board.innerHTML = `
+                    <div class="p-8 text-center flex flex-col items-center justify-center flex-1 animate-pop">
+                        <div class="text-6xl mb-4">🎉🏆🎉</div>
+                        <h2 class="text-3xl font-bold text-indigo-700 mb-2">Harika İş Çıkardın!</h2>
+                        <p class="text-slate-600 mb-6">Unit 2: Classroom Life Bilgi Yarışmasını tamamladın.</p>
+                        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl px-8 py-4 mb-6">
+                            <div class="text-xs font-bold uppercase text-indigo-500">Kazanılan Puan</div>
+                            <div class="text-4xl font-extrabold text-indigo-700">+${quizSessionScore} Puan</div>
+                        </div>
+                        <div class="flex flex-wrap gap-3 justify-center">
+                            <button onclick="initQuizGame()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-2xl ww-btn">🔄 Tekrar Oyna</button>
+                            <button onclick="startGame('match')" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-6 py-3 rounded-2xl ww-btn">🧩 Eşleştirmeye Geç</button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            quizLocked = false;
+            const item = QUIZ_QUESTIONS[quizIndex];
+            const colors = [
+                "bg-rose-500 hover:bg-rose-600 text-white",
+                "bg-sky-500 hover:bg-sky-600 text-white",
+                "bg-amber-500 hover:bg-amber-600 text-white",
+                "bg-emerald-500 hover:bg-emerald-600 text-white"
+            ];
+            const letters = ["A", "B", "C", "D"];
+
+            board.innerHTML = `
+                <!-- Top Game Status Bar -->
+                <div class="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
+                    <span class="font-bold text-sm bg-white/15 px-3 py-1 rounded-lg">Soru ${quizIndex + 1} / ${QUIZ_QUESTIONS.length}</span>
+                    <span class="font-bold text-amber-400 text-sm">Oturum Puanı: ${quizSessionScore}</span>
+                </div>
+
+                <!-- Question Area -->
+                <div class="p-6 sm:p-8 flex-1 flex flex-col justify-center items-center text-center animate-pop">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full mb-3">${item.sub}</span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800 max-w-xl mb-6 leading-snug">${item.q}</h2>
+
+                    <!-- 4 Wordwall Colored Option Buttons -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 w-full max-w-2xl">
+                        ${item.options.map((opt, idx) => `
+                            <button onclick="handleQuizAnswer(${idx}, this)" class="ww-btn ${colors[idx]} p-4 rounded-2xl font-bold text-left flex items-center gap-3 text-base sm:text-lg">
+                                <span class="w-8 h-8 rounded-xl bg-black/20 flex items-center justify-center text-sm font-extrabold shrink-0">${letters[idx]}</span>
+                                <span>${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="quizFeedback" class="mt-5 min-h-[28px] text-sm font-bold"></div>
+                </div>
+            `;
+        }
+
+        function handleQuizAnswer(selectedIdx, btnEl) {
+            if (quizLocked) return;
+            quizLocked = true;
+            const item = QUIZ_QUESTIONS[quizIndex];
+            const feedback = document.getElementById('quizFeedback');
+
+            if (selectedIdx === item.correct) {
+                playSound('correct');
+                quizSessionScore += 25;
+                btnEl.classList.add('ring-4', 'ring-emerald-300', 'scale-[1.02]');
+                feedback.innerHTML = `<span class="text-emerald-600">✅ Doğru Cevap! (+25 Puan)</span>`;
+            } else {
+                playSound('wrong');
+                btnEl.classList.add('opacity-50', 'animate-shake');
+                feedback.innerHTML = `<span class="text-rose-600">❌ Yanlış! Doğrusu: <u>${item.options[item.correct]}</u></span>`;
+            }
+
+            setTimeout(() => {
+                quizIndex++;
+                renderQuizQuestion();
+            }, 1300);
+        }
+
+        /* --- TEMPLATE 2: WORDWALL MATCH UP (EŞLEŞTİRME) --- */
+        let selectedEn = null;
+        let selectedTr = null;
+        let matchedPairs = 0;
+        let matchPairsList = [];
+
+        function initMatchGame() {
+            selectedEn = null;
+            selectedTr = null;
+            matchedPairs = 0;
+            // Pick 6 random vocab items
+            const shuffled = [...UNIT2_VOCAB].sort(() => Math.random() - 0.5).slice(0, 6);
+            matchPairsList = shuffled;
+
+            const enCards = [...shuffled].sort(() => Math.random() - 0.5);
+            const trCards = [...shuffled].sort(() => Math.random() - 0.5);
+
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = `
+                <div class="bg-emerald-700 text-white px-6 py-3.5 flex items-center justify-between">
+                    <span class="font-bold text-sm">🧩 İngilizce ve Türkçe Eşleştir</span>
+                    <span id="matchCounter" class="font-bold text-amber-300 text-sm">Eşleşen: 0 / 6</span>
+                </div>
+                <div class="p-5 sm:p-6 flex-1 flex flex-col justify-center">
+                    <p class="text-center text-xs sm:text-sm text-slate-500 mb-4 font-medium">Soldan bir İngilizce ifade, sağdan Türkçe karşılığını seç!</p>
+                    <div class="grid grid-cols-2 gap-3 sm:gap-5 max-w-2xl mx-auto w-full">
+                        <div class="space-y-2.5" id="matchColEn">
+                            ${enCards.map(c => `
+                                <button data-en="${c.en}" onclick="selectMatchCard('en', '${c.en}', this)" class="match-en-btn w-full p-3.5 rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-bold text-sm sm:text-base flex items-center justify-between transition ww-btn">
+                                    <span>${c.icon} ${c.en}</span>
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div class="space-y-2.5" id="matchColTr">
+                            ${trCards.map(c => `
+                                <button data-en="${c.en}" onclick="selectMatchCard('tr', '${c.en}', this)" class="match-tr-btn w-full p-3.5 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-sm sm:text-base text-left transition ww-btn">
+                                    ${c.tr}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectMatchCard(side, key, el) {
+            if (el.disabled) return;
+            playSound('click');
+
+            if (side === 'en') {
+                document.querySelectorAll('.match-en-btn').forEach(b => b.classList.remove('ring-4', 'ring-indigo-500', 'bg-indigo-200'));
+                el.classList.add('ring-4', 'ring-indigo-500', 'bg-indigo-200');
+                selectedEn = { key, el };
+            } else {
+                document.querySelectorAll('.match-tr-btn').forEach(b => b.classList.remove('ring-4', 'ring-amber-500', 'bg-amber-200'));
+                el.classList.add('ring-4', 'ring-amber-500', 'bg-amber-200');
+                selectedTr = { key, el };
+            }
+
+            if (selectedEn && selectedTr) {
+                if (selectedEn.key === selectedTr.key) {
+                    playSound('correct');
+                    selectedEn.el.disabled = true;
+                    selectedTr.el.disabled = true;
+                    selectedEn.el.className = "w-full p-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm sm:text-base opacity-80 cursor-default";
+                    selectedTr.el.className = "w-full p-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm sm:text-base opacity-80 cursor-default";
+                    matchedPairs++;
+                    document.getElementById('matchCounter').textContent = `Eşleşen: ${matchedPairs} / 6`;
+                    selectedEn = null;
+                    selectedTr = null;
+
+                    if (matchedPairs === 6) {
+                        setTimeout(() => {
+                            playSound('win');
+                            addPoints(100, `🧩 Eşleştirme oyununu hatasız bitirip +100 puan kazandı!`);
+                            document.getElementById('gameBoard').innerHTML = `
+                                <div class="p-8 text-center flex flex-col items-center justify-center flex-1 animate-pop">
+                                    <div class="text-6xl mb-3">🧩✨</div>
+                                    <h2 class="text-3xl font-bold text-emerald-600 mb-2">Mükemmel Eşleştirme!</h2>
+                                    <p class="text-slate-600 mb-5">Tüm Classroom Life kelimelerini doğru eşleştirdin (+100 Puan).</p>
+                                    <button onclick="initMatchGame()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-2xl ww-btn">🔄 Yeni Kartlarla Oyna</button>
+                                </div>
+                            `;
+                        }, 500);
+                    }
+                } else {
+                    playSound('wrong');
+                    const e1 = selectedEn.el;
+                    const e2 = selectedTr.el;
+                    e1.classList.add('animate-shake', 'bg-rose-200');
+                    e2.classList.add('animate-shake', 'bg-rose-200');
+                    selectedEn = null;
+                    selectedTr = null;
+                    setTimeout(() => {
+                        e1.classList.remove('animate-shake', 'bg-rose-200', 'ring-4', 'ring-indigo-500', 'bg-indigo-200');
+                        e2.classList.remove('animate-shake', 'bg-rose-200', 'ring-4', 'ring-amber-500', 'bg-amber-200');
+                    }, 450);
+                }
+            }
+        }
+
+        /* --- TEMPLATE 3: WORDWALL ANAGRAM (KELİME KURMA) --- */
+        let anagramIdx = 0;
+        let currentGuess = [];
+        let scrambledLetters = [];
+
+        function initAnagramGame() {
+            anagramIdx = 0;
+            loadAnagramWord();
+        }
+
+        function loadAnagramWord() {
+            const board = document.getElementById('gameBoard');
+            if (anagramIdx >= ANAGRAM_WORDS.length) {
+                playSound('win');
+                addPoints(90, `🔤 Kelime Kurma şablonunda tüm kelimeleri çözdü (+90 Puan)!`);
+                board.innerHTML = `
+                    <div class="p-8 text-center flex flex-col items-center justify-center flex-1 animate-pop">
+                        <div class="text-6xl mb-3">🔤🏆</div>
+                        <h2 class="text-3xl font-bold text-indigo-700 mb-2">Kelime Ustası!</h2>
+                        <p class="text-slate-600 mb-5">Bütün karışık harfleri doğru sıraladın (+90 Puan).</p>
+                        <button onclick="initAnagramGame()" class="bg-indigo-600 text-white font-bold px-6 py-3 rounded-2xl ww-btn">🔄 Yeniden Oyna</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const item = ANAGRAM_WORDS[anagramIdx];
+            currentGuess = [];
+            scrambledLetters = item.word.split('').map((char, i) => ({ char, id: i, used: false })).sort(() => Math.random() - 0.5);
+            renderAnagramUI();
+        }
+
+        function renderAnagramUI() {
+            const item = ANAGRAM_WORDS[anagramIdx];
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = `
+                <div class="bg-purple-700 text-white px-6 py-3.5 flex items-center justify-between">
+                    <span class="font-bold text-sm">🔤 Karışık Harfleri Sırala</span>
+                    <span class="font-bold text-amber-300 text-sm">Kelime ${anagramIdx + 1} / ${ANAGRAM_WORDS.length}</span>
+                </div>
+                <div class="p-6 sm:p-8 flex-1 flex flex-col items-center justify-center text-center animate-pop">
+                    <div class="text-5xl mb-2">${item.icon}</div>
+                    <div class="text-sm font-bold text-purple-600 uppercase tracking-wider mb-1">Türkçe İpucu:</div>
+                    <h2 class="text-2xl font-bold text-slate-800 mb-6">${item.tr}</h2>
+
+                    <!-- Answer Slots -->
+                    <div class="flex flex-wrap justify-center gap-2 mb-6 min-h-[56px]">
+                        ${Array.from({ length: item.word.length }).map((_, i) => `
+                            <div class="w-12 h-14 rounded-2xl border-2 ${currentGuess[i] ? 'border-purple-600 bg-purple-100 text-purple-900' : 'border-dashed border-slate-300 bg-slate-50'} flex items-center justify-center text-2xl font-extrabold">
+                                ${currentGuess[i] ? currentGuess[i].char : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <!-- Scrambled Letter Tiles -->
+                    <div class="flex flex-wrap justify-center gap-2.5 mb-6">
+                        ${scrambledLetters.map(l => `
+                            <button onclick="pickAnagramLetter(${l.id})" ${l.used ? 'disabled' : ''} class="w-12 h-14 rounded-2xl font-extrabold text-xl transition ww-btn ${l.used ? 'bg-slate-200 text-slate-400 opacity-40 cursor-default' : 'bg-amber-400 hover:bg-amber-500 text-slate-900'}">
+                                ${l.char}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="resetAnagramCurrent()" class="text-sm font-bold text-slate-500 hover:text-slate-800 underline">↺ Harfleri Temizle</button>
+                </div>
+            `;
+        }
+
+        function pickAnagramLetter(id) {
+            const letterObj = scrambledLetters.find(l => l.id === id);
+            if (!letterObj || letterObj.used) return;
+            playSound('click');
+            letterObj.used = true;
+            currentGuess.push(letterObj);
+            renderAnagramUI();
+
+            const targetWord = ANAGRAM_WORDS[anagramIdx].word;
+            if (currentGuess.length === targetWord.length) {
+                const formed = currentGuess.map(x => x.char).join('');
+                if (formed === targetWord) {
+                    playSound('correct');
+                    showToast(`✅ Harika! "${targetWord}" (+15 Puan)`);
+                    setTimeout(() => {
+                        anagramIdx++;
+                        loadAnagramWord();
+                    }, 700);
+                } else {
+                    playSound('wrong');
+                    showToast("❌ Harf sırası yanlış, tekrar dene!");
+                    setTimeout(() => resetAnagramCurrent(), 600);
+                }
+            }
+        }
+
+        function resetAnagramCurrent() {
+            currentGuess = [];
+            scrambledLetters.forEach(l => l.used = false);
+            renderAnagramUI();
+        }
+
+        /* --- TEMPLATE 4: WORDWALL WHACK-A-MOLE / DOĞRUYU YAKALA --- */
+        let whackScore = 0;
+        let whackRound = 0;
+
+        function initWhackGame() {
+            whackScore = 0;
+            whackRound = 0;
+            renderWhackRound();
+        }
+
+        function renderWhackRound() {
+            const board = document.getElementById('gameBoard');
+            if (whackRound >= 5) {
+                playSound('win');
+                addPoints(whackScore, `🔨 Doğruyu Yakala oyununda ${whackScore} puan topladı!`);
+                board.innerHTML = `
+                    <div class="p-8 text-center flex flex-col items-center justify-center flex-1 animate-pop">
+                        <div class="text-6xl mb-3">🔨⚡</div>
+                        <h2 class="text-3xl font-bold text-orange-600 mb-2">Süper Refleks!</h2>
+                        <p class="text-slate-600 mb-5">Doğru sınıf nesnelerini ve kurallarını yakaladın (+${whackScore} Puan).</p>
+                        <button onclick="initWhackGame()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-6 py-3 rounded-2xl ww-btn">🔄 Tekrar Oyna</button>
+                    </div>
+                `;
+                return;
+            }
+
+            const pool = [...UNIT2_VOCAB].sort(() => Math.random() - 0.5).slice(0, 6);
+            const target = pool[Math.floor(Math.random() * pool.length)];
+
+            board.innerHTML = `
+                <div class="bg-orange-600 text-white px-6 py-3.5 flex items-center justify-between">
+                    <span class="font-bold text-sm">🔨 Doğru Kartı Yakala (${whackRound + 1}/5)</span>
+                    <span class="font-bold text-amber-200 text-sm">Puan: ${whackScore}</span>
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-center items-center text-center animate-pop">
+                    <div class="bg-orange-50 border-2 border-orange-200 px-6 py-3 rounded-2xl mb-6">
+                        <span class="text-xs font-bold uppercase text-orange-500 block">Bunu Yakala:</span>
+                        <span class="text-xl sm:text-2xl font-extrabold text-slate-800">"${target.tr}"</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 w-full max-w-2xl">
+                        ${pool.map(card => `
+                            <button onclick="hitWhackCard('${card.en}', '${target.en}', this)" class="ww-btn bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 transition">
+                                <span class="text-3xl">${card.icon}</span>
+                                <span class="font-bold text-slate-800 text-sm sm:text-base">${card.en}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function hitWhackCard(clickedEn, targetEn, btn) {
+            if (clickedEn === targetEn) {
+                playSound('correct');
+                whackScore += 20;
+                btn.className = "bg-emerald-500 text-white p-4 rounded-2xl flex flex-col items-center justify-center gap-1.5 scale-105";
+                setTimeout(() => {
+                    whackRound++;
+                    renderWhackRound();
+                }, 450);
+            } else {
+                playSound('wrong');
+                btn.classList.add('bg-rose-500', 'text-white', 'animate-shake');
+                setTimeout(() => {
+                    btn.classList.remove('bg-rose-500', 'text-white', 'animate-shake');
+                }, 400);
+            }
+        }
+
+        /* ==========================================================================
+           6. RENDER STUDY VOCABULARY CARDS & INITIALIZE APP
+           ========================================================================== */
+        function renderVocabCards() {
+            const grid = document.getElementById('vocabCardsGrid');
+            grid.innerHTML = UNIT2_VOCAB.map(item => `
+                <button onclick="speakEnglish('${item.en}')" class="bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-300 p-3 rounded-2xl text-left transition group flex items-start gap-2.5">
+                    <span class="text-2xl group-hover:scale-110 transition-transform">${item.icon}</span>
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 text-xs sm:text-sm truncate">${item.en}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${item.tr}</div>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function switchView(view) {
+            if (view === 'hub') startGame('quiz');
+        }
+
+        // Boot App on Load
+        window.onload = function () {
+            updateHeaderUI();
+            renderLeaderboard();
+            renderSocialFeed();
+            renderVocabCards();
+            startGame('quiz');
+        };
+    </script>
+</body>
+</html>
+```
